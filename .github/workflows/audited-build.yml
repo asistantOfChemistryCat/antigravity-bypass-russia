@@ -1,14 +1,18 @@
 name: audited-build
-on: workflow_dispatch          # manual trigger only
+on: workflow_dispatch
 jobs:
   build:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: abd667beba06d80bd04683f67951289b70bbb8e9  # the exact commit you audited
-      - run: cargo build --release
+          ref: abd667beba06d80bd04683f67951289b70bbb8e9  # audited commit
+      - name: Build release binary only (no tests)
+        run: cargo build --release --locked
+      - name: List built binaries
+        run: Get-ChildItem target/release/*.exe | Select-Object Name,Length
       - uses: actions/upload-artifact@v4
         with:
           name: ag-bypass-audited
-          path: target/release/*.exe
+          path: target/release/*.exe        # top level only, never deps/
+          if-no-files-found: error
